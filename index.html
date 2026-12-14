@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verified Reader – a page you can trust, read and hear</title>
+<meta name="description" content="Turn a photo or PDF of a page into text you can read and listen to. Words the reader is unsure about are marked, not guessed. Works offline; nothing is uploaded.">
+<meta name="theme-color" content="#5b3df5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main content</a>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="top-text">
+      <p class="eyebrow">Photo or PDF in. A page you can trust out.</p>
+      <h1>Verified Reader</h1>
+      <p class="lead">Take a picture of a worksheet or a page. Get clean text to read and hear. Words the reader is <strong>not sure about are marked</strong>, never silently guessed.</p>
+      <ul class="promises" aria-label="What to expect">
+        <li>Stays on your device</li>
+        <li>Works offline</li>
+        <li>Free, no account</li>
+      </ul>
+    </div>
+    <div class="hero3d" aria-hidden="true">
+      <div class="scene">
+        <div class="sheet s-photo"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="beam"></div>
+        <div class="sheet s-clean"><i></i><i class="flag"></i><i></i><i></i><i class="short"></i></div>
+        <div class="waves"><b></b><b></b><b></b></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+  <noscript><p class="notice">This tool needs JavaScript to read pictures on your device.</p></noscript>
+
+  <section class="panel" aria-labelledby="h-add">
+    <h2 id="h-add"><span class="num" aria-hidden="true">1</span> Add a page</h2>
+    <div class="actions">
+      <label class="btn primary" id="lbl-photo">
+        <input type="file" id="in-photo" accept="image/*" capture="environment">
+        <span>Take a photo</span>
+      </label>
+      <label class="btn primary" id="lbl-file">
+        <input type="file" id="in-file" accept="image/*,application/pdf" multiple>
+        <span>Choose a picture or PDF</span>
+      </label>
+      <div class="sample">
+        <label for="sample-pick" class="sr-only">Try a sample page</label>
+        <select id="sample-pick">
+          <option value="">Or try a sample page…</option>
+          <option value="samples/sample-phone-photo.jpg">Photo taken in poor light, at an angle</option>
+          <option value="samples/sample-blurry.jpg">Blurry copy</option>
+          <option value="samples/sample-two-columns.jpg">Two columns</option>
+          <option value="samples/sample-scanned.pdf">Scanned PDF</option>
+        </select>
+      </div>
+    </div>
+    <label class="check">
+      <input type="checkbox" id="opt-clean" checked>
+      <span>Clean up the photo first (fixes shadows, tilt and columns). Recommended.</span>
+    </label>
+    <div class="progress-wrap" id="progress-wrap" hidden>
+      <progress id="progress" max="100" value="0" aria-label="Reading progress"></progress>
+      <span id="progress-text"></span>
+    </div>
+    <p class="hint">Sample pages are made-up worksheets. Your own photos never leave this device.</p>
+  </section>
+
+  <section class="panel" id="result" aria-labelledby="h-read" hidden>
+    <h2 id="h-read" tabindex="-1"><span class="num" aria-hidden="true">2</span> Check and listen</h2>
+
+    <nav id="pages-nav" aria-label="Pages" hidden></nav>
+
+    <div class="summary" id="summary">
+      <p id="summary-text" class="summary-text"></p>
+      <button type="button" class="btn accent" id="btn-next">Go to next word to check</button>
+    </div>
+
+    <div class="toolbar" role="group" aria-label="Listen">
+      <button type="button" class="btn primary" id="btn-play">Listen</button>
+      <button type="button" class="btn" id="btn-stop">Stop</button>
+      <button type="button" class="btn" id="btn-back" aria-label="Back one sentence">Back</button>
+      <button type="button" class="btn" id="btn-fwd" aria-label="Forward one sentence">Forward</button>
+      <label class="field">Speed
+        <select id="sel-rate">
+          <option value="0.7">Slow</option>
+          <option value="0.85">A little slow</option>
+          <option value="1" selected>Normal</option>
+          <option value="1.2">A little fast</option>
+          <option value="1.5">Fast</option>
+        </select>
+      </label>
+      <label class="field">Voice
+        <select id="sel-voice"></select>
+      </label>
+    </div>
+    <div class="toolbar sub" role="group" aria-label="Reading options">
+      <label class="check"><input type="checkbox" id="opt-unsure" checked><span>Say “unsure” after doubtful words</span></label>
+      <span class="field">Text size
+        <button type="button" class="btn small" id="size-down" aria-label="A minus, smaller text">A−</button>
+        <button type="button" class="btn small" id="size-up" aria-label="A plus, bigger text">A+</button>
+      </span>
+      <label class="check"><input type="checkbox" id="opt-space"><span>More space between lines</span></label>
+    </div>
+    <p id="voice-note" class="hint"></p>
+
+    <article id="doc" class="doc" lang="en" aria-label="The page as text"></article>
+
+    <div class="actions end">
+      <button type="button" class="btn" id="btn-copy">Copy the text</button>
+      <button type="button" class="btn" id="btn-download">Download as an accessible web page</button>
+    </div>
+  </section>
+
+  <section class="panel soft" aria-labelledby="h-off">
+    <h2 id="h-off"><span class="num" aria-hidden="true">3</span> Use it without internet</h2>
+    <p>The first visit downloads the reading engine (about 12 MB). After that, it runs with no connection. Nothing you read is ever sent anywhere.</p>
+    <div class="actions">
+      <button type="button" class="btn" id="btn-offline">Save for offline use</button>
+      <span id="offline-state" class="pill" role="status"></span>
+    </div>
+  </section>
+
+  <section class="panel soft" aria-labelledby="h-ev">
+    <h2 id="h-ev">Is it really that good? See the tests</h2>
+    <p>We checked it on 120 made-up worksheet photos (blur, tilt, shadows, small low-quality pictures) and reported what it gets wrong too.</p>
+    <p><a class="btn" href="evidence.html">Open the test report</a></p>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Made for the AccessED Hacks hackathon. Open source (MIT). Built with help from Claude (AI); see <a href="https://github.com/shahriarsharif406/verified-reader#credits">credits and limits</a>.</p>
+  <p>Reads English print only. It does not read handwriting or equations, and it can still be wrong: always check the marked words.</p>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <form method="dialog" id="dlg-form">
+    <h2 id="dlg-title">Check this word</h2>
+    <p id="dlg-why" class="hint"></p>
+    <canvas id="dlg-crop" width="10" height="10" aria-hidden="true"></canvas>
+    <label for="dlg-input">What does the page say here?</label>
+    <input id="dlg-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div id="dlg-choices" class="choices" role="group" aria-label="Other guesses from the reader"></div>
+    <div class="actions">
+      <button type="submit" value="save" class="btn primary">Save this word</button>
+      <button type="submit" value="ok" class="btn">It is correct as it is</button>
+      <button type="submit" value="cancel" class="btn" formnovalidate>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

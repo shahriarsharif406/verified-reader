@@ -1,0 +1,8 @@
+{
+  "name": "verified-reader",
+  "version": "1.0.0",
+  "description": "Photo or PDF of a page to readable, listenable text that marks the words it is unsure about. Runs in the browser; nothing is uploaded.",
+  "type": "module",
+  "license": "MIT",
+  "private": true
+}

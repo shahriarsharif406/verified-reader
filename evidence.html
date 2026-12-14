@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test evidence – Verified Reader</title><link rel="stylesheet" href="css/style.css"></head>
+<body><a class="skip" href="#main">Skip to the results</a>
+<main id="main" tabindex="-1">
+<section class="panel"><h1 style="margin-top:0">What the tests show</h1>
+<p>120 made-up worksheet pictures (20 pages × 6 conditions, 2013 words per condition-set) were never used to choose any setting. Every number is what the app produced in a real browser. The raw files are in the repository.</p>
+<div class="big">
+<div class="stat"><b>96.7%</b>words read correctly with the app (plain OCR on the same pictures: 69.9%)</div>
+<div class="stat"><b>67.5%</b>of the wrong words were marked “unsure” for the learner</div>
+<div class="stat warn"><b>120</b>wrong words were NOT marked (1.0% of all words)</div>
+<div class="stat"><b>6.6%</b>of words are marked, so the checking job stays small</div>
+</div>
+<div class="tbl-wrap"><table class="data"><caption>With the app (cleaning on)</caption><thead><tr><th scope="col"></th><th scope="col">Words right</th><th scope="col">Wrong words that were marked</th><th scope="col">Wrong and NOT marked</th></tr></thead><tbody><tr><th scope="row">Clean scan</th><td>96.7%</td><td>63.6%</td><td>20</td></tr><tr><th scope="row">Blur (light)</th><td>96.8%</td><td>49.1%</td><td>27</td></tr><tr><th scope="row">Blur (heavy)</th><td>95.8%</td><td>85.3%</td><td>15</td></tr><tr><th scope="row">Tilted, on a table</th><td>96.7%</td><td>56.9%</td><td>22</td></tr><tr><th scope="row">Dim, uneven light</th><td>96.7%</td><td>67.3%</td><td>17</td></tr><tr><th scope="row">Tiny, compressed</th><td>97.4%</td><td>66.1%</td><td>19</td></tr></tbody></table></div>
+<p></p>
+<div class="tbl-wrap"><table class="data"><caption>By page layout (cleaning on)</caption><thead><tr><th scope="col"></th><th scope="col">Words right</th><th scope="col">Wrong words that were marked</th><th scope="col">Wrong and NOT marked</th></tr></thead><tbody><tr><th scope="row">one column</th><td>98.4%</td><td>97.6%</td><td>2</td></tr><tr><th scope="row">two columns</th><td>95.0%</td><td>58.9%</td><td>118</td></tr></tbody></table></div>
+</section>
+<section class="panel soft"><h2>What it gets wrong</h2>
+<ul>
+<li><strong>Wrong words it does not mark.</strong> 120 wrong words in 12078 scored words slipped through unmarked. Most are digits read with high confidence (a 3 read as 8). <em>Numbers in a worksheet always need a human check.</em></li>
+<li><strong>Two-column pages can fail.</strong> On 2 of 10 two-column test pages the columns were mixed together, so lines from the two columns interleave and about 15–20 words per page were lost or garbled. Marked words do not catch this. Reading order is the weakest part. Two-column accuracy is 95.0%, one-column 98.4%.</li>
+<li><strong>Precision is low (31.1%).</strong> About two of three marked words were actually fine. That is the price of catching more mistakes.</li>
+<li><strong>Calibration did not fully carry over.</strong> On the 36 pages used to choose the settings, 94.8% of wrong words were marked. On the new pages it is 67.5%. We report the lower number.</li>
+<li><strong>Without the cleaning step</strong> the same engine gets 69.9% of words right (dim light: 35.0%), because it cannot cope with tilt, shadows or two columns.</li>
+<li>Made-up English worksheets only. No handwriting, no equations, no other languages, no real students yet.</li>
+</ul></section>
+<section class="panel"><h2>Accessibility checks we ran</h2>
+<ul>
+<li>axe-core 4.14 on the start page, the results page and the open “check this word” dialog: no violations after fixes (the first run found 3, all fixed).</li>
+<li>Keyboard only: choose a sample, jump to the next doubtful word, open the dialog, type a fix, save. Focus lands back on the corrected word and the status line announces how many are left.</li>
+<li>Works offline after one “Save for offline use”: a two-column sample was read with the network switched off.</li>
+<li>Not done: a session with a real screen reader (NVDA, VoiceOver, TalkBack) and with disabled learners. We do not claim it.</li>
+</ul>
+<p><a href="index.html">Back to the app</a></p></section>
+</main></body></html>
