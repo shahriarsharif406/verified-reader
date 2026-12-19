@@ -64,6 +64,11 @@
         </select>
       </div>
     </div>
+    <div class="samples" role="group" aria-label="Try a made-up sample page">
+      <button type="button" class="sample-card" data-sample="samples/sample-phone-photo.jpg"><img src="samples/sample-phone-photo.jpg" alt="" loading="lazy"><span><b>Dim and tilted photo</b>Poor light, taken at an angle</span></button>
+      <button type="button" class="sample-card" data-sample="samples/sample-two-columns.jpg"><img src="samples/sample-two-columns.jpg" alt="" loading="lazy"><span><b>Two columns</b>Reading order is the hard part</span></button>
+      <button type="button" class="sample-card" data-sample="samples/sample-blurry.jpg"><img src="samples/sample-blurry.jpg" alt="" loading="lazy"><span><b>Blurry copy</b>Where doubtful words appear</span></button>
+    </div>
     <label class="check">
       <input type="checkbox" id="opt-clean" checked>
       <span>Clean up the photo first (fixes shadows, tilt and columns). Recommended.</span>
@@ -111,9 +116,43 @@
       </span>
       <label class="check"><input type="checkbox" id="opt-space"><span>More space between lines</span></label>
     </div>
+    <div class="toolbar sub" role="group" aria-label="Make it easier on the eyes">
+      <label class="field">Colours
+        <select id="sel-tint">
+          <option value="cream">Warm cream</option>
+          <option value="peach">Peach</option>
+          <option value="mint">Mint</option>
+          <option value="sky">Sky blue</option>
+          <option value="yellow-black">Black on yellow</option>
+          <option value="white-black">White on black</option>
+        </select>
+      </label>
+      <label class="field">Letters
+        <select id="sel-font">
+          <option value="atkinson">Atkinson Hyperlegible</option>
+          <option value="verdana">Verdana</option>
+          <option value="system">My device’s font</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="opt-ruler"><span>Reading ruler</span></label>
+      <label class="check"><input type="checkbox" id="opt-focus"><span>Focus: one part at a time</span></label>
+    </div>
+    <div id="focus-bar" class="focus-bar" role="group" aria-label="Focus mode" hidden>
+      <button type="button" class="btn small" id="focus-prev">Previous part</button>
+      <span id="focus-count" class="pill" aria-live="polite"></span>
+      <button type="button" class="btn small" id="focus-next">Next part</button>
+      <button type="button" class="btn small primary" id="focus-listen">Listen to this part</button>
+    </div>
     <p id="voice-note" class="hint"></p>
 
-    <article id="doc" class="doc" lang="en" aria-label="The page as text"></article>
+    <div class="split">
+      <article id="doc" class="doc" lang="en" aria-label="The page as text"></article>
+      <details id="photo-view" class="photo-view" open>
+        <summary>Compare with the page picture</summary>
+        <p class="hint">Orange boxes are words to check. The yellow box follows the voice. Tap a box to check that word.</p>
+        <canvas id="photo-canvas" aria-hidden="true"></canvas>
+      </details>
+    </div>
 
     <div class="actions end">
       <button type="button" class="btn" id="btn-copy">Copy the text</button>

@@ -11,6 +11,12 @@ A learner with low vision, dyslexia, or a phone camera and a bad light gets a ph
 **Before:** a tilted, dim photo of a two-column worksheet. Plain OCR on such photos gets about 35–65% of words right and merges the columns.
 **After:** the page is flattened, straightened and split into columns first; headings and lists are rebuilt; it reads aloud with a highlighted word, in big Atkinson Hyperlegible type. Doubtful words are underlined, say "unsure" when spoken, and open a small box that shows the cropped picture of that word with a few alternatives.
 
+## What else helps a learner
+
+- **Compare with the page picture:** the cleaned picture sits beside the text, with orange boxes on doubtful words and a yellow box that follows the voice. Tap a box to check that word.
+- **Focus mode:** one heading, paragraph or question at a time, big type, with its own Listen button.
+- **Comfort:** six colour schemes (including black on yellow and white on black), three letter styles, text size, line spacing and a reading ruler. Choices are remembered on the device.
+
 ## Try it
 
 Open the live page, choose **Or try a sample page** (four made-up worksheets are included, one is a scanned PDF), press **Listen**, then **Go to next word to check**.

@@ -40,7 +40,10 @@ async function ensureDict() {
 
 // ---------- reading aloud ----------
 let lastSpeaking = null;
+let speakingWord = null;
 function highlight(word) {
+  speakingWord = word;
+  drawPhoto();
   if (lastSpeaking) lastSpeaking.classList.remove("speaking");
   lastSpeaking = null;
   if (!word) return;
@@ -90,7 +93,7 @@ function voiceNote(list = reader.voices()) {
 function prepareReader() {
   const p = state.pages[state.cur];
   p.chunks = buildChunks(p.doc);
-  reader.load(p.chunks);
+  reader.load(focusOn() ? partChunks(p.chunks) : p.chunks);
 }
 
 // ---------- showing a page ----------
@@ -128,7 +131,10 @@ function showPage(i, focusHeading = false) {
   state.cur = i;
   const p = state.pages[i];
   renderDoc($("doc"), p.doc, { headingBase: 3 });
+  focusIdx = 0;
+  applyFocus();
   prepareReader();
+  preparePhoto();
   updateSummary();
   updatePagesNav();
   $("result").hidden = false;
@@ -268,6 +274,7 @@ dlg.addEventListener("close", () => {
     word.flags = [];
     refreshWord(root, word);
     updateSummary();
+    drawPhoto();
     announced = `Saved. ${unsureCount(state.pages[state.cur].doc)} left to check.`;
     say(announced);
     const node = root.querySelector(`[data-id="${word.id}"]`);
@@ -307,6 +314,150 @@ $("sel-rate").addEventListener("change", (e) => { reader.setRate(parseFloat(e.ta
 $("sel-voice").addEventListener("change", (e) => { reader.setVoice(e.target.value); voiceNote(); if (reader.state === "playing") reader.play(); });
 $("opt-unsure").addEventListener("change", (e) => reader.setSayUnsure(e.target.checked));
 // doubtful words are spoken with "unsure" only while they are still unchecked (state is read at speak time)
+
+
+// ---------- reading comfort: colours, letters, ruler ----------
+const TINTS = {
+  cream: ["#fffdf4", "#1e1a2b"], peach: ["#ffe8dc", "#2a1710"], mint: ["#dcf7e8", "#10281d"],
+  sky: ["#dbeeff", "#0f2238"], "yellow-black": ["#ffe94d", "#000000"], "white-black": ["#000000", "#ffffff"],
+};
+const FONTS = {
+  atkinson: '"Atkinson Hyperlegible", Verdana, sans-serif', verdana: "Verdana, Geneva, sans-serif", system: "system-ui, sans-serif",
+};
+function applyComfort() {
+  const t = TINTS[$("sel-tint").value] || TINTS.cream;
+  const root = document.documentElement.style;
+  root.setProperty("--doc-bg", t[0]);
+  root.setProperty("--doc-ink", t[1]);
+  root.setProperty("--doc-font", FONTS[$("sel-font").value] || FONTS.atkinson);
+  $("doc").classList.toggle("dark", $("sel-tint").value === "white-black");
+  store.set("vr-tint", $("sel-tint").value);
+  store.set("vr-font", $("sel-font").value);
+  drawPhoto();
+}
+$("sel-tint").value = TINTS[store.get("vr-tint", "cream")] ? store.get("vr-tint", "cream") : "cream";
+$("sel-font").value = FONTS[store.get("vr-font", "atkinson")] ? store.get("vr-font", "atkinson") : "atkinson";
+$("sel-tint").addEventListener("change", applyComfort);
+$("sel-font").addEventListener("change", applyComfort);
+
+const ruler = document.createElement("div");
+ruler.id = "ruler";
+ruler.setAttribute("aria-hidden", "true");
+ruler.hidden = true;
+document.body.appendChild(ruler);
+function moveRuler(y) { ruler.style.top = Math.round(y - 28) + "px"; }
+$("opt-ruler").addEventListener("change", (e) => { ruler.hidden = !e.target.checked; if (e.target.checked) moveRuler(innerHeight / 2); });
+$("doc").addEventListener("pointermove", (e) => { if (!ruler.hidden) moveRuler(e.clientY); });
+$("doc").addEventListener("focusin", (e) => { if (!ruler.hidden) moveRuler(e.target.getBoundingClientRect().top + e.target.getBoundingClientRect().height / 2); });
+
+// ---------- focus mode: one part at a time ----------
+let focusIdx = 0;
+const focusOn = () => $("opt-focus").checked;
+function units() {
+  const out = [];
+  for (const el of $("doc").children) {
+    if (el.tagName === "UL" || el.tagName === "OL") out.push(...Array.from(el.children));
+    else out.push(el);
+  }
+  return out;
+}
+function unitIds(u) { return new Set(Array.from(u.querySelectorAll("[data-id]")).map((n) => n.dataset.id)); }
+function partChunks(chunks) {
+  const u = units()[focusIdx];
+  if (!u) return chunks;
+  const ids = unitIds(u);
+  return chunks.filter((c) => c.words.every((w) => ids.has(String(w.id))));
+}
+function applyFocus() {
+  const on = focusOn();
+  $("focus-bar").hidden = !on || !state.pages.length;
+  $("doc").classList.toggle("focus", on);
+  const us = units();
+  for (const el of $("doc").children) {
+    el.classList.remove("focus-hide");
+    if (el.tagName === "OL") el.removeAttribute("start");
+  }
+  us.forEach((u) => u.classList.remove("focus-hide"));
+  if (!on || !us.length) return;
+  focusIdx = Math.max(0, Math.min(us.length - 1, focusIdx));
+  us.forEach((u, i) => {
+    const hide = i !== focusIdx;
+    u.classList.toggle("focus-hide", hide);
+    if (u.tagName === "LI" && !hide && u.parentElement.tagName === "OL") u.parentElement.start = Array.from(u.parentElement.children).indexOf(u) + 1;
+  });
+  // hide a list wrapper that has no visible item
+  for (const l of $("doc").querySelectorAll("ul, ol")) l.classList.toggle("focus-hide", Array.from(l.children).every((c) => c.classList.contains("focus-hide")));
+  $("focus-count").textContent = `Part ${focusIdx + 1} of ${us.length}`;
+  $("focus-prev").disabled = focusIdx === 0;
+  $("focus-next").disabled = focusIdx === us.length - 1;
+}
+function focusGo(d) {
+  reader.stop();
+  focusIdx += d;
+  applyFocus();
+  prepareReader();
+  const b = d > 0 ? $("focus-next") : $("focus-prev");
+  (b.disabled ? $("focus-listen") : b).focus();
+  say(`Part ${focusIdx + 1} of ${units().length}.`);
+}
+$("opt-focus").addEventListener("change", () => { reader.stop(); applyFocus(); if (state.pages.length) prepareReader(); say(focusOn() ? "Focus mode on. One part is shown at a time." : "Focus mode off. The whole page is shown."); });
+$("focus-prev").addEventListener("click", () => focusGo(-1));
+$("focus-next").addEventListener("click", () => focusGo(1));
+$("focus-listen").addEventListener("click", () => { if (reader.supported) reader.play(); });
+
+// ---------- the page picture with boxes ----------
+const photo = { img: null, scale: 1 };
+function preparePhoto() {
+  const g = state.pages[state.cur]?.doc.prepGray;
+  if (!g) { photo.img = null; return; }
+  const c = document.createElement("canvas");
+  c.width = g.w; c.height = g.h;
+  const id = new ImageData(g.w, g.h);
+  for (let i = 0, j = 0; i < g.data.length; i++, j += 4) { id.data[j] = id.data[j + 1] = id.data[j + 2] = g.data[i]; id.data[j + 3] = 255; }
+  c.getContext("2d").putImageData(id, 0, 0);
+  photo.img = c;
+  drawPhoto();
+}
+function drawPhoto() {
+  const cv = $("photo-canvas");
+  const doc = state.pages[state.cur]?.doc;
+  if (!photo.img || !doc) { cv.width = cv.height = 1; return; }
+  const W = Math.min(900, photo.img.width);
+  const k = W / photo.img.width;
+  cv.width = W; cv.height = Math.round(photo.img.height * k);
+  photo.scale = k;
+  const ctx = cv.getContext("2d");
+  ctx.drawImage(photo.img, 0, 0, cv.width, cv.height);
+  const box = (w, color, lw, fill) => {
+    if (!w.bbox) return;
+    const b = w.bbox, pad = 3;
+    ctx.lineWidth = lw; ctx.strokeStyle = color;
+    if (fill) { ctx.fillStyle = fill; ctx.fillRect(b.x0 * k - pad, b.y0 * k - pad, (b.x1 - b.x0) * k + 2 * pad, (b.y1 - b.y0) * k + 2 * pad); }
+    ctx.strokeRect(b.x0 * k - pad, b.y0 * k - pad, (b.x1 - b.x0) * k + 2 * pad, (b.y1 - b.y0) * k + 2 * pad);
+  };
+  for (const w of doc.words) {
+    if (w.state === "unsure") box(w, "#ff5e3a", 3, "rgba(255,94,58,.18)");
+    else if (w.state === "fixed" || w.state === "confirmed") box(w, "#14a37f", 2);
+  }
+  if (speakingWord) box(speakingWord, "#1e1a2b", 4, "rgba(255,225,77,.6)");
+}
+$("photo-canvas").addEventListener("click", (e) => {
+  const doc = state.pages[state.cur]?.doc;
+  if (!doc) return;
+  const r = e.target.getBoundingClientRect();
+  const x = ((e.clientX - r.left) / r.width) * e.target.width / photo.scale, y = ((e.clientY - r.top) / r.height) * e.target.height / photo.scale;
+  const hit = doc.words.find((w) => w.state === "unsure" && w.bbox && x >= w.bbox.x0 - 6 && x <= w.bbox.x1 + 6 && y >= w.bbox.y0 - 6 && y <= w.bbox.y1 + 6);
+  if (hit) openCheck(hit, document.querySelector(`[data-id="${hit.id}"]`));
+});
+$("photo-canvas").style.cursor = "pointer";
+
+// ---------- one-click sample cards ----------
+document.querySelectorAll(".sample-card").forEach((b) => b.addEventListener("click", () => {
+  if (state.busy) return;
+  const sel = $("sample-pick");
+  sel.value = b.dataset.sample;
+  sel.dispatchEvent(new Event("change"));
+}));
 
 // ---------- reading comfort ----------
 const sizes = [1.1, 1.25, 1.4, 1.6, 1.85, 2.1];
@@ -381,6 +532,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   navigator.serviceWorker.register("sw.js").then(() => refreshOfflineState()).catch(() => refreshOfflineState());
 } else refreshOfflineState();
 
+applyComfort();
 populateVoices(reader.voices());
 if (!reader.supported) { $("btn-play").disabled = $("btn-stop").disabled = $("btn-back").disabled = $("btn-fwd").disabled = true; voiceNote(); }
 

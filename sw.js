@@ -1,5 +1,5 @@
 /* Verified Reader service worker: lets the app open and read pages with no internet. */
-const VERSION = "vr-v1";
+const VERSION = "vr-v2";
 const SHELL = ["./", "index.html", "evidence.html", "css/style.css", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png",
   "js/app.js", "js/flagging.js", "js/structure.js", "js/image.js", "js/pipeline.js", "js/ocr.js", "js/input.js", "js/speech.js", "js/render.js",
   "vendor/fonts/atkinson-hyperlegible-latin-400-normal.woff2", "vendor/fonts/atkinson-hyperlegible-latin-700-normal.woff2"];

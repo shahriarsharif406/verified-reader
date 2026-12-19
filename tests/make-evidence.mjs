@@ -38,6 +38,7 @@ ${table("By page layout (cleaning on)", lay(C))}
 <ul>
 <li>axe-core 4.14 on the start page, the results page and the open “check this word” dialog: no violations after fixes (the first run found 3, all fixed).</li>
 <li>Keyboard only: choose a sample, jump to the next doubtful word, open the dialog, type a fix, save. Focus lands back on the corrected word and the status line announces how many are left.</li>
+<li>Re-run after adding colour schemes, focus mode and the picture view: axe-core found no violations on the start page, results page, focus mode, and the black-on-yellow and white-on-black schemes.</li>
 <li>Works offline after one “Save for offline use”: a two-column sample was read with the network switched off.</li>
 <li>Not done: a session with a real screen reader (NVDA, VoiceOver, TalkBack) and with disabled learners. We do not claim it.</li>
 </ul>
